@@ -13,12 +13,23 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Start Wazuh manager
+        run: |
+          docker run -d --name wazuh "$WAZUH_IMAGE"
+          for i in $(seq 1 90); do
+            if docker exec wazuh /var/ossec/bin/wazuh-control status 2>/dev/null | grep -q "wazuh-analysisd is running"; then
+              echo "manager up after $((i * 2))s"; exit 0
+            fi
+            sleep 2
+          done
+          docker logs wazuh | tail -50
+          exit 1
+
       - name: Check rule syntax
         run: |
-          docker run --rm -w /var/ossec \
-            -v "$PWD/rules/local_rules.xml:/var/ossec/etc/rules/local_rules.xml:ro" \
-            --entrypoint /var/ossec/bin/wazuh-analysisd \
-            "$WAZUH_IMAGE" -t
+          docker cp rules/local_rules.xml wazuh:/var/ossec/etc/rules/local_rules.xml
+          docker exec wazuh chown wazuh:wazuh /var/ossec/etc/rules/local_rules.xml
+          docker exec -w /var/ossec wazuh /var/ossec/bin/wazuh-analysisd -t
 
       # Next: start the manager container and run scripts/run_tests.py against wazuh-logtest.
 
