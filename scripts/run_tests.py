@@ -30,6 +30,9 @@ def run_case(case):
 
 
 def check(case, matches):
+    # No matches at all means logtest didn't run, so a "no_rule" case would pass by accident.
+    if not matches:
+        return False
     expect = case["expect"]
     if "rule_id" in expect:
         return any(
@@ -53,7 +56,9 @@ def main():
             print(f"FAIL  {path.name}: {case['name']}")
             print(f"      expected {case['expect']}, rules matched (id, level): {matches}")
             if not matches:
-                print(result.stdout[-2000:] or result.stderr[-2000:])
+                print(f"      wazuh-logtest exit {result.returncode}")
+                print(f"      stdout: {result.stdout[-1500:]!r}")
+                print(f"      stderr: {result.stderr[-1500:]!r}")
     print(f"\n{failed} failed" if failed else "\nall tests passed")
     return 1 if failed else 0
 
