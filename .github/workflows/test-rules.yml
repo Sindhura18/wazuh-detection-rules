@@ -1,0 +1,34 @@
+name: test-rules
+
+on:
+  push:
+  pull_request:
+
+env:
+  WAZUH_IMAGE: wazuh/wazuh-manager:4.14.5
+
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check rule syntax
+        run: |
+          docker run --rm \
+            -v "$PWD/rules/local_rules.xml:/var/ossec/etc/rules/local_rules.xml:ro" \
+            --entrypoint /var/ossec/bin/wazuh-analysisd \
+            "$WAZUH_IMAGE" -t
+
+      # Next: start the manager container and run scripts/run_tests.py against wazuh-logtest.
+
+  secrets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
