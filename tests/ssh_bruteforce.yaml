@@ -1,0 +1,34 @@
+- name: five failures for one user from one IP alerts
+  logs:
+    - "Dec  2 10:00:01 lab-01 sshd[1234]: Failed password for alice from 203.0.113.10 port 51234 ssh2"
+  repeat: 5
+  expect:
+    rule_id: 110100
+    level: 10
+
+- name: four failures do not alert
+  logs:
+    - "Dec  2 10:00:01 lab-01 sshd[1234]: Failed password for alice from 203.0.113.10 port 51234 ssh2"
+  repeat: 4
+  expect:
+    no_rule: 110100
+
+- name: failures spread across different users do not alert
+  logs:
+    - "Dec  2 10:00:01 lab-01 sshd[1234]: Failed password for alice from 203.0.113.10 port 51234 ssh2"
+    - "Dec  2 10:00:02 lab-01 sshd[1235]: Failed password for bob from 203.0.113.10 port 51235 ssh2"
+    - "Dec  2 10:00:03 lab-01 sshd[1236]: Failed password for carol from 203.0.113.10 port 51236 ssh2"
+    - "Dec  2 10:00:04 lab-01 sshd[1237]: Failed password for dave from 203.0.113.10 port 51237 ssh2"
+    - "Dec  2 10:00:05 lab-01 sshd[1238]: Failed password for erin from 203.0.113.10 port 51238 ssh2"
+  expect:
+    no_rule: 110100
+
+- name: failures for one user from different IPs do not alert
+  logs:
+    - "Dec  2 10:00:01 lab-01 sshd[1234]: Failed password for alice from 203.0.113.10 port 51234 ssh2"
+    - "Dec  2 10:00:02 lab-01 sshd[1235]: Failed password for alice from 203.0.113.11 port 51235 ssh2"
+    - "Dec  2 10:00:03 lab-01 sshd[1236]: Failed password for alice from 203.0.113.12 port 51236 ssh2"
+    - "Dec  2 10:00:04 lab-01 sshd[1237]: Failed password for alice from 203.0.113.13 port 51237 ssh2"
+    - "Dec  2 10:00:05 lab-01 sshd[1238]: Failed password for alice from 203.0.113.14 port 51238 ssh2"
+  expect:
+    no_rule: 110100

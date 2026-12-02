@@ -31,7 +31,21 @@ jobs:
           docker exec wazuh chown wazuh:wazuh /var/ossec/etc/rules/local_rules.xml
           docker exec -w /var/ossec wazuh /var/ossec/bin/wazuh-analysisd -t
 
-      # Next: start the manager container and run scripts/run_tests.py against wazuh-logtest.
+      - name: Load the rules
+        run: |
+          docker exec wazuh /var/ossec/bin/wazuh-control restart
+          for i in $(seq 1 60); do
+            if docker exec wazuh /var/ossec/bin/wazuh-control status 2>/dev/null | grep -q "wazuh-analysisd is running"; then
+              sleep 5; exit 0
+            fi
+            sleep 2
+          done
+          exit 1
+
+      - name: Run rule tests
+        run: |
+          pip install --quiet pyyaml
+          python3 scripts/run_tests.py
 
   secrets:
     runs-on: ubuntu-latest

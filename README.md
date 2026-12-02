@@ -10,22 +10,24 @@ Custom [Wazuh](https://wazuh.com) detection rules for Linux hosts, each with aut
 
 | ID | Detects | MITRE ATT&CK | Level |
 |---|---|---|---|
-| _coming soon_ | | | |
+| 110100 | SSH brute force: 5 failed passwords for the same account from the same IP within 5 minutes | T1110.001 | 10 |
 
 ## Layout
 
 ```
 rules/local_rules.xml        the rules
 tests/*.yaml                 test cases (synthetic logs + expected result)
-.github/workflows/           CI: syntax check, secret scan
+scripts/run_tests.py         runs every test case through wazuh-logtest
+.github/workflows/           CI: syntax check, rule tests, secret scan
 ```
 
 ## CI
 
 Every push and pull request:
 
-1. checks rule syntax with `wazuh-analysisd -t` inside the official `wazuh/wazuh-manager` image
-2. scans the repo for secrets with gitleaks
+1. starts the official `wazuh/wazuh-manager` image and checks rule syntax with `wazuh-analysisd -t`
+2. loads the rules and runs every test case through `wazuh-logtest`, one session per case
+3. scans the repo for secrets with gitleaks
 
 ## Licence
 
