@@ -15,7 +15,7 @@ jobs:
 
       - name: Check rule syntax
         run: |
-          docker run --rm \
+          docker run --rm -w /var/ossec \
             -v "$PWD/rules/local_rules.xml:/var/ossec/etc/rules/local_rules.xml:ro" \
             --entrypoint /var/ossec/bin/wazuh-analysisd \
             "$WAZUH_IMAGE" -t
