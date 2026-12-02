@@ -25,7 +25,9 @@ def run_case(case):
         text=True,
         timeout=120,
     )
-    matches = [(int(rule), int(level)) for rule, level in RULE_MATCH.findall(result.stdout)]
+    # wazuh-logtest prints its results on stderr.
+    output = result.stdout + result.stderr
+    matches = [(int(rule), int(level)) for rule, level in RULE_MATCH.findall(output)]
     return matches, result
 
 
