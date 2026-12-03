@@ -11,6 +11,7 @@ Custom [Wazuh](https://wazuh.com) detection rules for Linux hosts, each with aut
 | ID | Detects | MITRE ATT&CK | Level |
 |---|---|---|---|
 | 110100 | SSH brute force: 5 failed passwords for the same account from the same IP within 5 minutes | T1110.001 | 10 |
+| 110101 | Successful SSH login for an account from the IP that brute-forced it in the last 10 minutes | T1110.001, T1078 | 13 |
 
 ## Layout
 
