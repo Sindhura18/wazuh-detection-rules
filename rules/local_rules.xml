@@ -33,4 +33,19 @@
     </mitre>
     <group>brute_force,authentication_success,</group>
   </rule>
+
+  <!-- Password spray: one source trying many accounts, a few guesses each,
+       so the per-account rule 110100 never fires. Counted on the
+       authentication_failed group so failures for accounts that exist
+       (5760) and ones that don't (5710) both count. -->
+  <rule id="110102" level="10" frequency="10" timeframe="600" ignore="600">
+    <if_matched_group>authentication_failed</if_matched_group>
+    <same_srcip />
+    <different_user />
+    <description>sshd: failed logins for 10 different accounts from $(srcip) within 10 minutes (possible password spray)</description>
+    <mitre>
+      <id>T1110.003</id>
+    </mitre>
+    <group>password_spray,</group>
+  </rule>
 </group>
