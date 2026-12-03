@@ -1,0 +1,47 @@
+- name: login after a brute force on the same account from the same IP alerts
+  logs:
+    - "Dec  3 10:00:01 lab-01 sshd[2001]: Failed password for alice from 203.0.113.20 port 52001 ssh2"
+    - "Dec  3 10:00:02 lab-01 sshd[2002]: Failed password for alice from 203.0.113.20 port 52002 ssh2"
+    - "Dec  3 10:00:03 lab-01 sshd[2003]: Failed password for alice from 203.0.113.20 port 52003 ssh2"
+    - "Dec  3 10:00:04 lab-01 sshd[2004]: Failed password for alice from 203.0.113.20 port 52004 ssh2"
+    - "Dec  3 10:00:05 lab-01 sshd[2005]: Failed password for alice from 203.0.113.20 port 52005 ssh2"
+    - "Dec  3 10:00:06 lab-01 sshd[2006]: Accepted password for alice from 203.0.113.20 port 52006 ssh2"
+  expect:
+    rule_id: 110101
+    level: 13
+
+- name: login with no brute force before it does not alert
+  logs:
+    - "Dec  3 10:00:06 lab-01 sshd[2006]: Accepted password for alice from 203.0.113.20 port 52006 ssh2"
+  expect:
+    no_rule: 110101
+
+- name: login after a few typos (no brute force alert) does not alert
+  logs:
+    - "Dec  3 10:00:01 lab-01 sshd[2001]: Failed password for alice from 203.0.113.20 port 52001 ssh2"
+    - "Dec  3 10:00:02 lab-01 sshd[2002]: Failed password for alice from 203.0.113.20 port 52002 ssh2"
+    - "Dec  3 10:00:06 lab-01 sshd[2006]: Accepted password for alice from 203.0.113.20 port 52006 ssh2"
+  expect:
+    no_rule: 110101
+
+- name: login by a different account from the brute-forcing IP does not alert
+  logs:
+    - "Dec  3 10:00:01 lab-01 sshd[2001]: Failed password for alice from 203.0.113.20 port 52001 ssh2"
+    - "Dec  3 10:00:02 lab-01 sshd[2002]: Failed password for alice from 203.0.113.20 port 52002 ssh2"
+    - "Dec  3 10:00:03 lab-01 sshd[2003]: Failed password for alice from 203.0.113.20 port 52003 ssh2"
+    - "Dec  3 10:00:04 lab-01 sshd[2004]: Failed password for alice from 203.0.113.20 port 52004 ssh2"
+    - "Dec  3 10:00:05 lab-01 sshd[2005]: Failed password for alice from 203.0.113.20 port 52005 ssh2"
+    - "Dec  3 10:00:06 lab-01 sshd[2006]: Accepted password for bob from 203.0.113.20 port 52006 ssh2"
+  expect:
+    no_rule: 110101
+
+- name: login to the brute-forced account from a different IP does not alert
+  logs:
+    - "Dec  3 10:00:01 lab-01 sshd[2001]: Failed password for alice from 203.0.113.20 port 52001 ssh2"
+    - "Dec  3 10:00:02 lab-01 sshd[2002]: Failed password for alice from 203.0.113.20 port 52002 ssh2"
+    - "Dec  3 10:00:03 lab-01 sshd[2003]: Failed password for alice from 203.0.113.20 port 52003 ssh2"
+    - "Dec  3 10:00:04 lab-01 sshd[2004]: Failed password for alice from 203.0.113.20 port 52004 ssh2"
+    - "Dec  3 10:00:05 lab-01 sshd[2005]: Failed password for alice from 203.0.113.20 port 52005 ssh2"
+    - "Dec  3 10:00:06 lab-01 sshd[2006]: Accepted password for alice from 198.51.100.7 port 52006 ssh2"
+  expect:
+    no_rule: 110101
