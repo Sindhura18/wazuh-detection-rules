@@ -33,4 +33,28 @@
     </mitre>
     <group>brute_force,authentication_success,</group>
   </rule>
+
+  <!-- Password spray: one source trying many existing accounts, a few
+       guesses each, so the per-account rule 110100 never fires.
+       Counted on 5760 by SID, not on the authentication_failed group:
+       analysisd saves an event to its rule's if_matched_sid list *or* its
+       if_matched_group lists, never both, and 5760 already has SID rules
+       (5763, 110100), so a group rule never sees sshd failures.
+       6 accounts, not more: an event is saved only to the list of the rule
+       it finally matched, so when the stock rule 5763 (8 failures from one
+       IP in 2 minutes) fires, that failure drops out of 5760's list and
+       this rule never sees it. At 6 it fires before 5763 can.
+       Level 11, above 5763's 10: a frequency rule stops counting at an
+       event already marked with its own level or higher.
+       Sprays of non-existent users (5710) are covered by the stock 5712. -->
+  <rule id="110102" level="11" frequency="6" timeframe="600" ignore="600">
+    <if_matched_sid>5760</if_matched_sid>
+    <same_srcip />
+    <different_user />
+    <description>sshd: failed passwords for 6 different accounts from $(srcip) within 10 minutes (possible password spray)</description>
+    <mitre>
+      <id>T1110.003</id>
+    </mitre>
+    <group>password_spray,</group>
+  </rule>
 </group>
