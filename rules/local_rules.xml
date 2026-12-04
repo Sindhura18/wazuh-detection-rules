@@ -37,8 +37,11 @@
   <!-- Password spray: one source trying many accounts, a few guesses each,
        so the per-account rule 110100 never fires. Counted on the
        authentication_failed group so failures for accounts that exist
-       (5760) and ones that don't (5710) both count. -->
+       (5760) and ones that don't (5710) both count.
+       if_group is needed as well: with if_matched_group alone the rule is
+       never checked. -->
   <rule id="110102" level="10" frequency="10" timeframe="600" ignore="600">
+    <if_group>authentication_failed</if_group>
     <if_matched_group>authentication_failed</if_matched_group>
     <same_srcip />
     <different_user />
